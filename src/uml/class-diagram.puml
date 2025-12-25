@@ -1,0 +1,95 @@
+@startuml
+' Project: jsonlib-master
+' Auto-generated class diagram (PlantUML)
+
+package "com.company.test" {
+  class CoursDTO {
+    - String code
+    - String NomComplet <<FieldName override>>
+    - String description
+    - int maxStudents
+  }
+
+  class ProgramDTO {
+    - String name
+    - String code
+    - String domain
+    - boolean limited
+    - CoursDTO[] composition <<FieldName("Courses")>>
+  }
+
+  class StudentDTO {
+    - int id
+    - String firsName
+    - String lastName
+    - int age
+    - String gender <<Ignore>>
+    - List<CoursDTO> inscriptions <<FieldName("Inscriptions")>>
+  }
+}
+
+package "com.company.jsonlib" {
+  class JsonTool {
+    + static String toJson(Object o)
+    + static <T> T toDTO(String json, Class<T> toType)
+  }
+}
+
+package "com.company.jsonlib.instrospectors" {
+  abstract class Introspector {
+    - Class<?> type
+    - List<FieldInfo> simpleFields
+    - List<FieldInfo> objectFields
+    - List<FieldInfo> collectionFields
+  }
+
+  class SerialisationIntrospector {
+    - Object instance
+    + String toJson(Object o)
+  }
+
+  class DesrialisationIntrospector {
+    - Class<?> targetType
+    + <T> T toDTO(String json, Class<T> toType)
+  }
+
+  Introspector <|-- SerialisationIntrospector
+  Introspector <|-- DesrialisationIntrospector
+}
+
+package "com.company.jsonlib.fields" {
+  abstract class FieldInfo {
+    - java.lang.reflect.Field field
+    - String overrideName
+    - boolean ignored
+    + String getName()
+  }
+
+  class SimpleTypeFieldInfo
+  class ObjectTypeFieldInfo
+  class CollectionTypeFieldInfo
+
+  FieldInfo <|-- SimpleTypeFieldInfo
+  FieldInfo <|-- ObjectTypeFieldInfo
+  FieldInfo <|-- CollectionTypeFieldInfo
+}
+
+package "com.company.jsonlib.annotations" {
+  class FieldName <<annotation>> {
+    - String override
+  }
+  class Ignore <<annotation>> {
+  }
+}
+
+' Associations
+CoursDTO "0..*" -- "1" ProgramDTO : composition
+StudentDTO "0..*" -- "1" CoursDTO : inscriptions
+JsonTool ..> SerialisationIntrospector : uses
+JsonTool ..> DesrialisationIntrospector : uses
+Introspector "1" o-- "*" FieldInfo : holds
+FieldInfo --> java.lang.reflect.Field : wraps
+SerialisationIntrospector ..> FieldInfo : iterates
+DesrialisationIntrospector ..> FieldInfo : uses
+
+@enduml

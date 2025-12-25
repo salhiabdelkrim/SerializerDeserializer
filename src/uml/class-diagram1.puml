@@ -1,0 +1,116 @@
+@startuml
+title Modèle du domaine - Compagnie de location de véhicules (gérant mis à jour)
+
+'=========================
+'       CLASSES
+'=========================
+
+class Personne {
+    - nomComplet : String
+}
+class Client {
+    - adresseCourriel : String
+    - adresseResidentielle : String
+    - telephone : String
+}
+
+class Membre {
+    - numeroMembre : String
+    - motDePasse : String
+    + consulterDossier()
+}
+
+class Employe {
+    - idEmploye : String
+    - actif : Boolean
+    + enregistrerMembre(Client)
+}
+
+class Gerant {
+    + ajouterVehicule(Vehicule)
+    + retirerVehicule(Vehicule)
+    + modifierEtat(Vehicule)
+    + activerEmploye(Employe)
+    + desactiverEmploye(Employe)
+    + genererRapport()
+}
+
+class Vehicule {
+    - idVehicule : String
+    - marque : String
+    - modele : String
+    - capaciteOccupation : int
+    - etat : EtatVehicule
+}
+
+
+class Voiture {
+    - annee : int
+    - kilometrage : int
+}
+
+class Roulotte {
+    - longueur : double
+    - poids : double
+}
+
+class VR {
+    - longueur : double
+    - kilometrage : int
+}
+
+class Location {
+    - dateDebut : Date
+    - dateRetourPrevue : Date
+    - dateRetourEffective : Date
+    + calculerFraisRetard()
+}
+
+class Reservation {
+    - dateReservation : Date
+    - statut : StatutReservation
+}
+
+class Rapport {
+    - dateGeneration : Date
+    - nbTransactionsParType : Map
+    - totalRevenus : double
+    - variationsInventaire : String
+}
+
+'=========================
+'   HERITAGE
+'=========================
+
+Personne <|-- Employe
+Personne <|-- Client
+Client <|-- Membre
+Employe <|-- Gerant
+Vehicule <|-- Voiture
+Vehicule <|-- Roulotte
+Vehicule <|-- VR
+
+'=========================
+'   ASSOCIATIONS
+'=========================
+
+Client "1" -- "0..*" Reservation
+Membre "1" -- "0..*" Location
+Membre "1" -- "0..*" Reservation : peut faire >
+
+Reservation "1" --> "1" Vehicule
+Location "1" --> "1" Vehicule
+
+Employe "1" --> "0..*" Location : traite >
+Employe "1" --> "0..*" Reservation : enregistre >
+Employe "1" --> "0..*" Membre : enregistre >
+
+'-------------------------
+'  GÉRANT : associations
+'-------------------------
+
+Gerant "1" --> "0..*" Vehicule : ajoute / retire / modifie l'état >
+Gerant "1" --> "0..*" Employe : crée / désactive >
+Gerant "1" --> "0..*" Rapport : génère >
+
+@enduml
